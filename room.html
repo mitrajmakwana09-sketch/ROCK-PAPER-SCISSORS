@@ -1,0 +1,798 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>RPS Game | Multiplayer Room</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800;900&family=Poppins:wght@300;400;500;600;700&display=swap');
+
+:root {
+    --bg: #080511;
+    --card: #130d25;
+    --purple: #a020f0;
+    --light: #d17aff;
+    --text: #ffffff;
+    --muted: #aaa0bb;
+    --green: #00e99a;
+    --blue: #168cff;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    min-height: 100vh;
+    font-family: 'Poppins', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+}
+
+/* BACKGROUND */
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background:
+        radial-gradient(circle at 15% 20%, #8a16e52c, transparent 35%),
+        radial-gradient(circle at 85% 80%, #2914a733, transparent 35%);
+    z-index: -1;
+}
+
+.stars {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+        radial-gradient(2px 2px at 20% 30%, #ffffff66 50%, transparent),
+        radial-gradient(2px 2px at 70% 70%, #bd62ff77 50%, transparent),
+        radial-gradient(2px 2px at 90% 20%, #ffffff66 50%, transparent);
+    background-size: 300px 300px;
+    animation: starsMove 20s linear infinite;
+}
+
+@keyframes starsMove {
+    to { background-position: 300px 300px; }
+}
+
+/* NAVBAR */
+
+.navbar {
+    height: 75px;
+    padding: 0 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #090515e9;
+    backdrop-filter: blur(15px);
+    border-bottom: 1px solid #a020f044;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.logo {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 23px;
+    font-weight: 900;
+}
+
+.logo span {
+    color: var(--light);
+    text-shadow: 0 0 15px var(--purple);
+}
+
+.back-btn {
+    text-decoration: none;
+    color: white;
+    border: 1px solid #a020f077;
+    padding: 9px 18px;
+    border-radius: 30px;
+    font-size: 13px;
+    transition: .3s;
+}
+
+.back-btn:hover {
+    background: var(--purple);
+    box-shadow: 0 0 20px var(--purple);
+}
+
+/* MAIN */
+
+.container {
+    width: 90%;
+    max-width: 1050px;
+    margin: 50px auto;
+    animation: fadeUp .8s ease;
+}
+
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.heading {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.heading small {
+    color: var(--light);
+    letter-spacing: 4px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.heading h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(28px, 5vw, 42px);
+    margin-top: 13px;
+}
+
+.heading h1 span {
+    color: var(--light);
+}
+
+.heading p {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 10px;
+}
+
+/* ROOM GRID */
+
+.room-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+}
+
+.room-card {
+    background: linear-gradient(145deg, #19102f, #0e0a1b);
+    border: 1px solid #a020f066;
+    border-radius: 22px;
+    padding: 30px;
+    position: relative;
+    overflow: hidden;
+    transition: .35s;
+}
+
+.room-card:hover {
+    transform: translateY(-7px);
+    border-color: var(--light);
+    box-shadow: 0 0 30px #a020f033;
+}
+
+.card-icon {
+    width: 65px;
+    height: 65px;
+    border-radius: 18px;
+    display: grid;
+    place-items: center;
+    font-size: 30px;
+    background: #8d20d52a;
+    border: 1px solid #a020f088;
+    margin-bottom: 20px;
+}
+
+.room-card h2 {
+    font-size: 22px;
+    margin-bottom: 8px;
+}
+
+.room-card p {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+    margin-bottom: 25px;
+}
+
+/* INPUT */
+
+.input-label {
+    display: block;
+    font-size: 12px;
+    color: #d6c9e8;
+    margin-bottom: 9px;
+}
+
+.input-box {
+    width: 100%;
+    padding: 15px;
+    background: #090615;
+    color: white;
+    border: 1px solid #ffffff22;
+    outline: none;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 14px;
+    transition: .3s;
+}
+
+.input-box:focus {
+    border-color: var(--purple);
+    box-shadow: 0 0 15px #a020f044;
+}
+
+.input-box::placeholder {
+    color: #70677f;
+}
+
+/* BUTTON */
+
+.btn {
+    width: 100%;
+    border: none;
+    padding: 14px;
+    margin-top: 18px;
+    border-radius: 12px;
+    color: white;
+    background: linear-gradient(100deg, #7600dc, #bd39ff);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0 25px #a020f088;
+}
+
+.btn:active {
+    transform: scale(.97);
+}
+
+/* DIVIDER */
+
+.divider {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin: 30px 0;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.divider::before,
+.divider::after {
+    content: "";
+    height: 1px;
+    flex: 1;
+    background: #ffffff22;
+}
+
+/* ROOM STATUS */
+
+.room-status {
+    background: #130e24;
+    border: 1px solid #a020f044;
+    border-radius: 20px;
+    padding: 25px;
+    margin-top: 25px;
+    display: none;
+    animation: fadeUp .5s ease;
+}
+
+.room-status.active {
+    display: block;
+}
+
+.status-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.status-title h3 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 16px;
+}
+
+.online-badge {
+    color: var(--green);
+    font-size: 11px;
+    padding: 6px 12px;
+    background: #00e99a16;
+    border: 1px solid #00e99a66;
+    border-radius: 30px;
+}
+
+.room-code {
+    padding: 20px;
+    text-align: center;
+    background: #090615;
+    border: 1px dashed var(--purple);
+    border-radius: 15px;
+    margin-bottom: 20px;
+}
+
+.room-code small {
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 2px;
+}
+
+.room-code h2 {
+    color: var(--light);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 30px;
+    letter-spacing: 6px;
+    margin: 12px 0;
+}
+
+.copy-btn {
+    background: #a020f022;
+    border: 1px solid var(--purple);
+    color: white;
+    border-radius: 8px;
+    padding: 8px 17px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 12px;
+}
+
+.copy-btn:hover {
+    background: var(--purple);
+}
+
+/* PLAYERS */
+
+.players {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.player {
+    background: #090615;
+    border: 1px solid #ffffff18;
+    border-radius: 14px;
+    padding: 18px 10px;
+    text-align: center;
+}
+
+.player-icon {
+    font-size: 35px;
+    margin-bottom: 8px;
+}
+
+.player h4 {
+    font-size: 13px;
+}
+
+.player p {
+    font-size: 11px;
+    color: var(--green);
+    margin-top: 7px;
+}
+
+.player.waiting p {
+    color: var(--gold);
+}
+
+.loading {
+    display: inline-block;
+    animation: spin 2s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* RESULT MESSAGE */
+
+.message {
+    margin-top: 20px;
+    padding: 13px;
+    border-radius: 10px;
+    text-align: center;
+    font-size: 12px;
+    display: none;
+    line-height: 1.6;
+}
+
+.message.show {
+    display: block;
+}
+
+.message.error {
+    background: #ff33441c;
+    color: #ff8d9a;
+    border: 1px solid #ff334455;
+}
+
+.message.success {
+    background: #00e99a15;
+    color: var(--green);
+    border: 1px solid #00e99a55;
+}
+
+/* FOOTER */
+
+footer {
+    padding: 25px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    border-top: 1px solid #a020f033;
+    margin-top: 60px;
+}
+
+footer span {
+    color: var(--light);
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 750px) {
+    .room-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .container {
+        margin-top: 35px;
+    }
+}
+
+@media(max-width: 450px) {
+    .navbar {
+        padding: 0 5%;
+        height: 65px;
+    }
+
+    .logo {
+        font-size: 17px;
+    }
+
+    .back-btn {
+        font-size: 11px;
+        padding: 8px 12px;
+    }
+
+    .room-card {
+        padding: 23px;
+    }
+
+    .room-code h2 {
+        font-size: 23px;
+    }
+
+    .players {
+        gap: 8px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="stars"></div>
+
+<!-- NAVBAR -->
+
+<header class="navbar">
+
+    <div class="logo">
+        🎮 RPS <span>GAME</span>
+    </div>
+
+    <a href="/" class="back-btn">← Back Home</a>
+
+</header>
+
+<!-- MAIN CONTENT -->
+
+<main class="container">
+
+    <div class="heading">
+
+        <small>ONLINE MULTIPLAYER</small>
+
+        <h1>GAME <span>ROOM</span></h1>
+
+        <p>Create a private room or join your friend's room.</p>
+
+    </div>
+
+    <div class="room-grid">
+
+        <!-- CREATE ROOM -->
+
+        <section class="room-card">
+
+            <div class="card-icon">🚀</div>
+
+            <h2>Create Room</h2>
+
+            <p>
+                Start your own game room and invite your friend
+                using a unique room code.
+            </p>
+
+            <label class="input-label" for="hostName">
+                YOUR PLAYER NAME
+            </label>
+
+            <input
+                type="text"
+                id="hostName"
+                class="input-box"
+                placeholder="Enter your name"
+                maxlength="16"
+            >
+
+            <button class="btn" onclick="createRoom()">
+                + CREATE NEW ROOM
+            </button>
+
+        </section>
+
+        <!-- JOIN ROOM -->
+
+        <section class="room-card">
+
+            <div class="card-icon">🎯</div>
+
+            <h2>Join Room</h2>
+
+            <p>
+                Already have a room code?
+                Enter the code and challenge your friend.
+            </p>
+
+            <label class="input-label" for="guestName">
+                YOUR PLAYER NAME
+            </label>
+
+            <input
+                type="text"
+                id="guestName"
+                class="input-box"
+                placeholder="Enter your name"
+                maxlength="16"
+            >
+
+            <label class="input-label" for="roomInput" style="margin-top:17px">
+                ROOM CODE
+            </label>
+
+            <input
+                type="text"
+                id="roomInput"
+                class="input-box"
+                placeholder="Example: RPS123"
+                maxlength="6"
+                style="text-transform:uppercase"
+            >
+
+            <button class="btn" onclick="joinRoom()">
+                → JOIN ROOM
+            </button>
+
+        </section>
+
+    </div>
+
+    <div class="divider">YOUR GAME ROOM</div>
+
+    <!-- ROOM STATUS -->
+
+    <section class="room-status" id="roomStatus">
+
+        <div class="status-title">
+
+            <h3>🎮 ROOM CREATED</h3>
+
+            <span class="online-badge">● ROOM ACTIVE</span>
+
+        </div>
+
+        <div class="room-code">
+
+            <small>SHARE THIS ROOM CODE</small>
+
+            <h2 id="displayCode">RPS123</h2>
+
+            <button class="copy-btn" onclick="copyCode()">
+                📋 COPY CODE
+            </button>
+
+        </div>
+
+        <div class="players">
+
+            <div class="player">
+
+                <div class="player-icon">👤</div>
+
+                <h4 id="playerOne">Player 1</h4>
+
+                <p>● YOU</p>
+
+            </div>
+
+            <div class="player waiting">
+
+                <div class="player-icon">⏳</div>
+
+                <h4 id="playerTwo">Waiting...</h4>
+
+                <p>● WAITING FOR FRIEND</p>
+
+            </div>
+
+        </div>
+
+        <div class="message show success" id="statusMessage">
+            Room created! Share the code with your friend.
+            Online connection will be activated with Flask backend.
+        </div>
+
+    </section>
+
+    <!-- ERROR / SUCCESS MESSAGE -->
+
+    <div class="message" id="mainMessage"></div>
+
+</main>
+
+<!-- FOOTER -->
+
+<footer>
+
+    © 2026 RPS Game | Made for Gamers
+    <br><br>
+    <span>PLAY • CHALLENGE • WIN</span>
+
+</footer>
+
+<script>
+
+// GENERATE ROOM CODE
+
+function generateCode() {
+
+    const characters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+    let code = "RPS";
+
+    for(let i = 0; i < 3; i++) {
+        code += characters.charAt(
+            Math.floor(Math.random() * characters.length)
+        );
+    }
+
+    return code;
+}
+
+// SHOW MESSAGE
+
+function showMessage(text, type) {
+
+    const message = document.getElementById("mainMessage");
+
+    message.textContent = text;
+
+    message.className = "message show " + type;
+
+}
+
+// CREATE ROOM
+
+function createRoom() {
+
+    const name = document.getElementById("hostName").value.trim();
+
+    if(!name) {
+        showMessage("Please enter your player name first!", "error");
+        return;
+    }
+
+    const code = generateCode();
+
+    document.getElementById("displayCode").textContent = code;
+
+    document.getElementById("playerOne").textContent = name;
+
+    document.getElementById("playerTwo").textContent = "Waiting...";
+
+    document.getElementById("roomStatus").classList.add("active");
+
+    document.getElementById("statusMessage").textContent =
+        "Room created! Share your room code with your friend.";
+
+    document.getElementById("mainMessage").className = "message";
+
+    document.getElementById("roomStatus").scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+    });
+
+}
+
+// JOIN ROOM
+
+function joinRoom() {
+
+    const name = document.getElementById("guestName").value.trim();
+
+    const code = document.getElementById("roomInput").value.trim().toUpperCase();
+
+    if(!name) {
+        showMessage("Please enter your player name!", "error");
+        return;
+    }
+
+    if(!/^RPS[A-Z0-9]{3}$/.test(code)) {
+        showMessage("Please enter a valid 6-character room code.", "error");
+        return;
+    }
+
+    // Frontend preview only.
+    // Actual room validation will be handled by Flask.
+
+    showMessage(
+        "Room code format is valid! Connect the Flask backend to check if this room exists.",
+        "success"
+    );
+
+}
+
+// COPY ROOM CODE
+
+function copyCode() {
+
+    const code = document.getElementById("displayCode").textContent;
+
+    navigator.clipboard.writeText(code)
+        .then(() => {
+
+            const button = document.querySelector(".copy-btn");
+
+            button.textContent = "✓ COPIED!";
+
+            setTimeout(() => {
+                button.textContent = "📋 COPY CODE";
+            }, 2000);
+
+        })
+        .catch(() => {
+            showMessage("Unable to copy. Please copy the code manually.", "error");
+        });
+
+}
+
+// AUTO UPPERCASE ROOM CODE
+
+document.getElementById("roomInput").addEventListener("input", function() {
+    this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+});
+
+</script>
+
+</body>
+</html>

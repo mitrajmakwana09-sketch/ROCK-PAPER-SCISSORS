@@ -1,0 +1,954 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>RPS Game | Leaderboard</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Poppins:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+    --bg: #080511;
+    --card: #140d27;
+    --purple: #a020f0;
+    --light: #d17aff;
+    --gold: #ffbd38;
+    --blue: #168cff;
+    --green: #00e99a;
+    --text: #ffffff;
+    --muted: #a89eb9;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    min-height: 100vh;
+    font-family: 'Poppins', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background:
+        radial-gradient(circle at 15% 20%, #8417d32c, transparent 35%),
+        radial-gradient(circle at 85% 75%, #142ca033, transparent 35%);
+}
+
+.stars {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+        radial-gradient(2px 2px at 20% 30%, #ffffff77 50%, transparent),
+        radial-gradient(2px 2px at 70% 70%, #bd62ff77 50%, transparent),
+        radial-gradient(2px 2px at 90% 20%, #ffffff66 50%, transparent);
+    background-size: 300px 300px;
+    animation: starsMove 20s linear infinite;
+}
+
+@keyframes starsMove {
+    to { background-position: 300px 300px; }
+}
+
+/* NAVBAR */
+
+.navbar {
+    height: 75px;
+    padding: 0 7%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #090515e9;
+    border-bottom: 1px solid #a020f044;
+    backdrop-filter: blur(18px);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.logo {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 23px;
+    font-weight: 900;
+}
+
+.logo span {
+    color: var(--light);
+    text-shadow: 0 0 18px var(--purple);
+}
+
+.back-btn {
+    text-decoration: none;
+    color: white;
+    padding: 9px 19px;
+    border: 1px solid #a020f088;
+    border-radius: 30px;
+    font-size: 12px;
+    transition: .3s;
+}
+
+.back-btn:hover {
+    background: var(--purple);
+    box-shadow: 0 0 20px var(--purple);
+}
+
+/* MAIN */
+
+.container {
+    width: 90%;
+    max-width: 1150px;
+    margin: 45px auto;
+    animation: fadeUp .8s ease;
+}
+
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* HEADING */
+
+.heading {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.heading small {
+    color: var(--light);
+    letter-spacing: 4px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.heading h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(28px, 5vw, 44px);
+    margin-top: 12px;
+}
+
+.heading h1 span {
+    color: var(--light);
+}
+
+.heading p {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 12px;
+}
+
+/* STATS */
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 17px;
+    margin-bottom: 35px;
+}
+
+.stat-card {
+    padding: 23px 15px;
+    background: linear-gradient(145deg, #19102f, #0d091a);
+    border: 1px solid #a020f044;
+    border-radius: 17px;
+    text-align: center;
+    transition: .3s;
+}
+
+.stat-card:hover {
+    transform: translateY(-7px);
+    border-color: var(--light);
+    box-shadow: 0 0 22px #a020f033;
+}
+
+.stat-icon {
+    font-size: 29px;
+    margin-bottom: 10px;
+}
+
+.stat-card h2 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 23px;
+    color: var(--light);
+}
+
+.stat-card p {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 7px;
+}
+
+/* FILTER SECTION */
+
+.filter-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
+
+.filter-section h2 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 18px;
+}
+
+.filters {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.filter-btn {
+    padding: 9px 17px;
+    background: #150e28;
+    border: 1px solid #ffffff22;
+    color: white;
+    border-radius: 30px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 11px;
+    transition: .3s;
+}
+
+.filter-btn:hover,
+.filter-btn.active {
+    background: var(--purple);
+    border-color: var(--purple);
+    box-shadow: 0 0 15px #a020f055;
+}
+
+/* TOP THREE */
+
+.top-three {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    align-items: end;
+    margin-bottom: 40px;
+}
+
+.champion {
+    text-align: center;
+    padding: 25px 12px;
+    background: linear-gradient(145deg, #211337, #110b20);
+    border: 1px solid var(--champion);
+    border-radius: 20px;
+    box-shadow: 0 0 20px var(--shadow);
+    transition: .3s;
+    animation: championEntry .8s ease both;
+}
+
+.champion:hover {
+    transform: translateY(-8px);
+}
+
+.champion:nth-child(1) {
+    --champion: #a9b2c5;
+    --shadow: #a9b2c522;
+    animation-delay: .2s;
+}
+
+.champion:nth-child(2) {
+    --champion: #ffc02e;
+    --shadow: #ffc02e33;
+    padding-top: 40px;
+    padding-bottom: 40px;
+}
+
+.champion:nth-child(3) {
+    --champion: #bd7445;
+    --shadow: #bd744522;
+    animation-delay: .4s;
+}
+
+@keyframes championEntry {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.crown {
+    font-size: 35px;
+    margin-bottom: 8px;
+    animation: float 2s ease-in-out infinite;
+}
+
+@keyframes float {
+    50% { transform: translateY(-8px); }
+}
+
+.avatar {
+    width: 75px;
+    height: 75px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 13px;
+    font-size: 34px;
+    background: #2b1a45;
+    border: 2px solid var(--champion);
+    box-shadow: 0 0 22px var(--shadow);
+}
+
+.champion h3 {
+    font-size: 16px;
+}
+
+.champion .rank {
+    color: var(--champion);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 12px;
+    margin: 8px 0;
+}
+
+.champion .wins {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+/* SEARCH */
+
+.search-box {
+    width: 100%;
+    max-width: 350px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    border: 1px solid #ffffff22;
+    background: #110b20;
+    color: white;
+    outline: none;
+    font-family: inherit;
+    font-size: 12px;
+    transition: .3s;
+}
+
+.search-box:focus {
+    border-color: var(--purple);
+    box-shadow: 0 0 15px #a020f044;
+}
+
+/* TABLE */
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    background: #130d25;
+    border: 1px solid #a020f044;
+    border-radius: 17px;
+}
+
+table {
+    width: 100%;
+    min-width: 650px;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+thead {
+    background: #211236;
+}
+
+th {
+    padding: 17px 18px;
+    font-size: 11px;
+    color: var(--light);
+    letter-spacing: 1px;
+}
+
+td {
+    padding: 17px 18px;
+    font-size: 12px;
+    border-top: 1px solid #ffffff12;
+}
+
+tbody tr {
+    transition: .3s;
+}
+
+tbody tr:hover {
+    background: #a020f015;
+}
+
+.rank-number {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700;
+    color: var(--light);
+}
+
+.player-name {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+}
+
+.small-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #27183d;
+    display: grid;
+    place-items: center;
+    font-size: 17px;
+}
+
+.win {
+    color: var(--green);
+    font-weight: 700;
+}
+
+.loss {
+    color: #ff7187;
+}
+
+.streak {
+    color: var(--gold);
+}
+
+.no-results {
+    text-align: center;
+    color: var(--muted);
+    padding: 30px;
+    display: none;
+    font-size: 13px;
+}
+
+/* FOOTER */
+
+footer {
+    margin-top: 60px;
+    padding: 25px;
+    text-align: center;
+    background: #070410;
+    border-top: 1px solid #a020f033;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+footer span {
+    color: var(--light);
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 850px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 600px) {
+    .navbar {
+        padding: 0 5%;
+        height: 65px;
+    }
+
+    .logo {
+        font-size: 17px;
+    }
+
+    .container {
+        width: 93%;
+        margin-top: 30px;
+    }
+
+    .top-three {
+        gap: 8px;
+    }
+
+    .champion {
+        padding: 20px 7px;
+    }
+
+    .champion:nth-child(2) {
+        padding: 28px 7px;
+    }
+
+    .avatar {
+        height: 55px;
+        width: 55px;
+        font-size: 25px;
+    }
+
+    .champion h3 {
+        font-size: 11px;
+        word-break: break-word;
+    }
+
+    .champion .wins {
+        font-size: 9px;
+    }
+
+    .filter-section {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .filters {
+        width: 100%;
+    }
+
+    .filter-btn {
+        flex: 1;
+        padding: 9px 8px;
+        font-size: 10px;
+    }
+
+    .search-box {
+        max-width: 100%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="stars"></div>
+
+<!-- NAVBAR -->
+
+<header class="navbar">
+
+    <div class="logo">
+        🎮 RPS <span>GAME</span>
+    </div>
+
+    <a href="/" class="back-btn">← Home</a>
+
+</header>
+
+<!-- MAIN -->
+
+<main class="container">
+
+    <!-- HEADING -->
+
+    <section class="heading">
+
+        <small>GLOBAL GAMING COMMUNITY</small>
+
+        <h1>TOP <span>LEADERBOARD</span></h1>
+
+        <p>Compete with players and become the ultimate champion.</p>
+
+    </section>
+
+    <!-- STATS -->
+
+    <section class="stats-grid">
+
+        <div class="stat-card">
+            <div class="stat-icon">👥</div>
+            <h2 id="totalPlayers">1,250</h2>
+            <p>Total Players</p>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">🎮</div>
+            <h2 id="totalGames">8,450</h2>
+            <p>Games Played</p>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">🏆</div>
+            <h2 id="totalWins">5,780</h2>
+            <p>Total Wins</p>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">🔥</div>
+            <h2>25</h2>
+            <p>Highest Win Streak</p>
+        </div>
+
+    </section>
+
+    <!-- TOP THREE -->
+
+    <section class="top-three" id="topThree">
+
+        <div class="champion">
+
+            <div class="crown">🥈</div>
+
+            <div class="avatar">👨‍🚀</div>
+
+            <h3>ShadowKing</h3>
+
+            <div class="rank">#2 PLAYER</div>
+
+            <div class="wins">185 Wins</div>
+
+        </div>
+
+        <div class="champion">
+
+            <div class="crown">👑</div>
+
+            <div class="avatar">🦁</div>
+
+            <h3>ProGamer</h3>
+
+            <div class="rank">#1 CHAMPION</div>
+
+            <div class="wins">245 Wins</div>
+
+        </div>
+
+        <div class="champion">
+
+            <div class="crown">🥉</div>
+
+            <div class="avatar">🥷</div>
+
+            <h3>NightWolf</h3>
+
+            <div class="rank">#3 PLAYER</div>
+
+            <div class="wins">162 Wins</div>
+
+        </div>
+
+    </section>
+
+    <!-- FILTERS -->
+
+    <section class="filter-section">
+
+        <h2>🏆 PLAYER RANKINGS</h2>
+
+        <div class="filters">
+
+            <button class="filter-btn active" data-period="all">
+                All Time
+            </button>
+
+            <button class="filter-btn" data-period="weekly">
+                Weekly
+            </button>
+
+            <button class="filter-btn" data-period="monthly">
+                Monthly
+            </button>
+
+        </div>
+
+    </section>
+
+    <!-- SEARCH -->
+
+    <div style="margin-bottom:20px">
+
+        <input
+            type="text"
+            class="search-box"
+            id="searchPlayer"
+            placeholder="🔍 Search player name..."
+        >
+
+    </div>
+
+    <!-- TABLE -->
+
+    <section class="table-wrapper">
+
+        <table>
+
+            <thead>
+
+                <tr>
+                    <th>RANK</th>
+                    <th>PLAYER</th>
+                    <th>WINS</th>
+                    <th>LOSSES</th>
+                    <th>WIN RATE</th>
+                    <th>STREAK</th>
+                </tr>
+
+            </thead>
+
+            <tbody id="leaderboardBody">
+
+                <!-- JavaScript will add players here -->
+
+            </tbody>
+
+        </table>
+
+        <div class="no-results" id="noResults">
+            No players found.
+        </div>
+
+    </section>
+
+</main>
+
+<!-- FOOTER -->
+
+<footer>
+
+    © 2026 RPS Game. All Rights Reserved.
+
+    <br><br>
+
+    <span>PLAY • CHALLENGE • WIN</span>
+
+</footer>
+
+<script>
+
+// DEMO LEADERBOARD DATA
+// Actual player statistics will come from Flask database.
+
+const players = [
+
+    {
+        name: "ProGamer",
+        avatar: "🦁",
+        wins: 245,
+        losses: 55,
+        streak: 12,
+        weekly: 32,
+        monthly: 95
+    },
+
+    {
+        name: "ShadowKing",
+        avatar: "👨‍🚀",
+        wins: 185,
+        losses: 65,
+        streak: 8,
+        weekly: 28,
+        monthly: 72
+    },
+
+    {
+        name: "NightWolf",
+        avatar: "🥷",
+        wins: 162,
+        losses: 78,
+        streak: 5,
+        weekly: 21,
+        monthly: 65
+    },
+
+    {
+        name: "DragonX",
+        avatar: "🐉",
+        wins: 148,
+        losses: 62,
+        streak: 9,
+        weekly: 19,
+        monthly: 58
+    },
+
+    {
+        name: "GameMaster",
+        avatar: "🎮",
+        wins: 130,
+        losses: 70,
+        streak: 6,
+        weekly: 17,
+        monthly: 51
+    },
+
+    {
+        name: "CyberBoy",
+        avatar: "🤖",
+        wins: 115,
+        losses: 85,
+        streak: 4,
+        weekly: 15,
+        monthly: 43
+    },
+
+    {
+        name: "RockStar",
+        avatar: "🎸",
+        wins: 98,
+        losses: 72,
+        streak: 7,
+        weekly: 13,
+        monthly: 38
+    },
+
+    {
+        name: "Thunder",
+        avatar: "⚡",
+        wins: 87,
+        losses: 73,
+        streak: 3,
+        weekly: 10,
+        monthly: 32
+    }
+
+];
+
+let currentPeriod = "all";
+
+// GET PERIOD WINS
+
+function getWins(player) {
+
+    if(currentPeriod === "weekly") {
+        return player.weekly;
+    }
+
+    if(currentPeriod === "monthly") {
+        return player.monthly;
+    }
+
+    return player.wins;
+
+}
+
+// RENDER LEADERBOARD
+
+function renderLeaderboard(search = "") {
+
+    const tbody = document.getElementById("leaderboardBody");
+
+    tbody.innerHTML = "";
+
+    const sortedPlayers = [...players].sort((a, b) => {
+        return getWins(b) - getWins(a);
+    });
+
+    const filteredPlayers = sortedPlayers.filter(player => {
+
+        return player.name.toLowerCase().includes(search.toLowerCase());
+
+    });
+
+    filteredPlayers.forEach((player, index) => {
+
+        const totalGames = player.wins + player.losses;
+
+        const winRate = totalGames > 0
+            ? ((player.wins / totalGames) * 100).toFixed(1)
+            : "0.0";
+
+        const row = document.createElement("tr");
+
+        const rankCell = document.createElement("td");
+        rankCell.className = "rank-number";
+        rankCell.textContent = "#" + (index + 1);
+
+        const playerCell = document.createElement("td");
+
+        const playerName = document.createElement("div");
+        playerName.className = "player-name";
+
+        const avatar = document.createElement("div");
+        avatar.className = "small-avatar";
+        avatar.textContent = player.avatar;
+
+        const name = document.createElement("span");
+        name.textContent = player.name;
+
+        playerName.append(avatar, name);
+        playerCell.appendChild(playerName);
+
+        const winsCell = document.createElement("td");
+        winsCell.className = "win";
+        winsCell.textContent = getWins(player);
+
+        const lossesCell = document.createElement("td");
+        lossesCell.className = "loss";
+        lossesCell.textContent = player.losses;
+
+        const rateCell = document.createElement("td");
+        rateCell.textContent = winRate + "%";
+
+        const streakCell = document.createElement("td");
+        streakCell.className = "streak";
+        streakCell.textContent = "🔥 " + player.streak;
+
+        row.append(
+            rankCell,
+            playerCell,
+            winsCell,
+            lossesCell,
+            rateCell,
+            streakCell
+        );
+
+        tbody.appendChild(row);
+
+    });
+
+    document.getElementById("noResults").style.display =
+        filteredPlayers.length === 0 ? "block" : "none";
+
+}
+
+// SEARCH PLAYER
+
+document.getElementById("searchPlayer").addEventListener(
+    "input",
+    function() {
+
+        renderLeaderboard(this.value);
+
+    }
+);
+
+// FILTER BUTTONS
+
+document.querySelectorAll(".filter-btn").forEach(button => {
+
+    button.addEventListener("click", function() {
+
+        document.querySelectorAll(".filter-btn").forEach(btn => {
+            btn.classList.remove("active");
+        });
+
+        this.classList.add("active");
+
+        currentPeriod = this.dataset.period;
+
+        renderLeaderboard(
+            document.getElementById("searchPlayer").value
+        );
+
+    });
+
+});
+
+// INITIAL LOAD
+
+renderLeaderboard();
+
+</script>
+
+</body>
+</html>

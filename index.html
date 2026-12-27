@@ -1,0 +1,879 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RPS Game | Play Challenge Win</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Poppins:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+    --bg: #070511;
+    --card: #100b20;
+    --purple: #a020f0;
+    --light-purple: #c45cff;
+    --blue: #168cff;
+    --green: #00e99a;
+    --gold: #ffbb36;
+    --text: #ffffff;
+    --muted: #aaa1bd;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+}
+
+/* BACKGROUND */
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background:
+        radial-gradient(circle at 15% 20%, #6712b52c, transparent 30%),
+        radial-gradient(circle at 85% 30%, #142b9b30, transparent 30%),
+        radial-gradient(circle at 50% 90%, #8500ff1b, transparent 35%);
+    z-index: -2;
+}
+
+.stars {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    background-image:
+        radial-gradient(2px 2px at 20% 30%, #ffffff66 50%, transparent),
+        radial-gradient(2px 2px at 70% 70%, #bd62ff77 50%, transparent),
+        radial-gradient(2px 2px at 40% 80%, #ffffff55 50%, transparent),
+        radial-gradient(2px 2px at 90% 20%, #ffffff66 50%, transparent);
+    background-size: 300px 300px;
+    animation: starMove 20s linear infinite;
+}
+
+@keyframes starMove {
+    from { background-position: 0 0; }
+    to { background-position: 300px 300px; }
+}
+
+/* NAVBAR */
+
+.navbar {
+    height: 78px;
+    width: 100%;
+    padding: 0 5%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: #080514e8;
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid #a020f044;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 25px;
+    font-weight: 900;
+}
+
+.logo span {
+    color: var(--light-purple);
+    text-shadow: 0 0 20px var(--purple);
+}
+
+.logo-icon {
+    font-size: 34px;
+}
+
+.nav-links {
+    display: flex;
+    gap: 35px;
+    list-style: none;
+}
+
+.nav-links a {
+    color: #ddd;
+    text-decoration: none;
+    font-size: 14px;
+    transition: .3s;
+}
+
+.nav-links a:hover {
+    color: var(--light-purple);
+    text-shadow: 0 0 15px var(--purple);
+}
+
+.nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.profile {
+    height: 42px;
+    width: 42px;
+    border-radius: 50%;
+    border: 1px solid var(--purple);
+    display: grid;
+    place-items: center;
+    background: #241039;
+    font-size: 20px;
+}
+
+/* HERO */
+
+.hero {
+    min-height: 480px;
+    padding: 65px 7%;
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    align-items: center;
+    gap: 35px;
+    overflow: hidden;
+}
+
+.hero-content {
+    animation: slideLeft 1s ease both;
+}
+
+.tag {
+    display: inline-block;
+    padding: 8px 17px;
+    border: 1px solid #a020f088;
+    background: #8d18d21a;
+    color: #d99cff;
+    border-radius: 30px;
+    font-size: 12px;
+    letter-spacing: 2px;
+    margin-bottom: 22px;
+}
+
+.hero h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(35px, 5vw, 66px);
+    font-weight: 900;
+    line-height: 1.15;
+    letter-spacing: -2px;
+}
+
+.hero h1 span {
+    display: block;
+    background: linear-gradient(90deg, #a020f0, #ec80ff, #7c54ff);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 15px #9a2cf855);
+}
+
+.hero p {
+    color: var(--muted);
+    margin-top: 20px;
+    font-size: 16px;
+    line-height: 1.8;
+    max-width: 450px;
+}
+
+.hero-buttons {
+    display: flex;
+    gap: 15px;
+    margin-top: 30px;
+    flex-wrap: wrap;
+}
+
+.btn {
+    padding: 14px 27px;
+    border-radius: 35px;
+    border: none;
+    color: white;
+    cursor: pointer;
+    font-weight: 700;
+    font-family: inherit;
+    transition: .3s;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.btn-primary {
+    background: linear-gradient(100deg, #7800e9, #c02dff);
+    box-shadow: 0 0 25px #a020f077;
+}
+
+.btn-primary:hover {
+    transform: translateY(-5px) scale(1.04);
+    box-shadow: 0 0 40px #a020f0;
+}
+
+.btn-outline {
+    border: 1px solid #a020f0;
+    background: transparent;
+}
+
+.btn-outline:hover {
+    background: #a020f022;
+    transform: translateY(-4px);
+}
+
+/* HERO HANDS */
+
+.hero-visual {
+    position: relative;
+    min-height: 340px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    animation: slideRight 1s ease both;
+}
+
+.hand {
+    position: absolute;
+    font-size: clamp(65px, 9vw, 125px);
+    width: 140px;
+    height: 140px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #160e2c;
+    border: 2px solid var(--glow);
+    box-shadow: 0 0 35px var(--glow), inset 0 0 25px #ffffff10;
+    animation: float 3s ease-in-out infinite;
+}
+
+.hand:nth-child(1) {
+    --glow: #ffae31;
+    left: 0;
+    top: 75px;
+}
+
+.hand:nth-child(2) {
+    --glow: #168cff;
+    left: 50%;
+    transform: translateX(-50%);
+    top: 0;
+    animation-delay: .5s;
+}
+
+.hand:nth-child(3) {
+    --glow: #e92b98;
+    right: 0;
+    top: 75px;
+    animation-delay: 1s;
+}
+
+.vs {
+    position: absolute;
+    top: 190px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 40px;
+    color: #ffb52e;
+    text-shadow: 0 0 25px #ff7b00;
+    animation: pulse 1.5s infinite;
+}
+
+@keyframes float {
+    0%, 100% { margin-top: 0; }
+    50% { margin-top: -20px; }
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+}
+
+@keyframes slideLeft {
+    from { opacity: 0; transform: translateX(-60px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes slideRight {
+    from { opacity: 0; transform: translateX(60px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+/* GAME MODES */
+
+.modes {
+    padding: 55px 7% 70px;
+    background: #0c0819bb;
+    border-top: 1px solid #a020f044;
+}
+
+.section-title {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.section-title small {
+    color: var(--light-purple);
+    letter-spacing: 4px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.section-title h2 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(23px, 3vw, 34px);
+    margin-top: 12px;
+}
+
+.section-title h2 span {
+    color: var(--light-purple);
+}
+
+.mode-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+}
+
+.mode-card {
+    padding: 30px 22px;
+    min-height: 310px;
+    border-radius: 25px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(145deg, #14102a, #0b0918);
+    transition: .4s;
+    border: 1px solid var(--border);
+    box-shadow: 0 0 15px var(--shadow);
+    animation: cardEntry .8s ease both;
+}
+
+.mode-card:nth-child(1) {
+    --border: #168cff;
+    --shadow: #168cff33;
+}
+
+.mode-card:nth-child(2) {
+    --border: #00e99a;
+    --shadow: #00e99a33;
+    animation-delay: .2s;
+}
+
+.mode-card:nth-child(3) {
+    --border: #ffbb36;
+    --shadow: #ffbb3633;
+    animation-delay: .4s;
+}
+
+@keyframes cardEntry {
+    from { opacity: 0; transform: translateY(35px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.mode-card:hover {
+    transform: translateY(-12px);
+    box-shadow: 0 0 35px var(--shadow);
+    border-color: var(--border);
+}
+
+.mode-icon {
+    font-size: 75px;
+    margin: 10px 0 20px;
+    display: inline-block;
+    animation: float 3s ease-in-out infinite;
+}
+
+.mode-card h3 {
+    font-size: 21px;
+    margin-bottom: 9px;
+}
+
+.mode-card p {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+    margin-bottom: 22px;
+}
+
+.mode-card .btn {
+    width: 100%;
+    background: linear-gradient(100deg, #7700e5, #ba36ff);
+}
+
+/* FEATURES */
+
+.features {
+    padding: 55px 7%;
+}
+
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+}
+
+.feature {
+    padding: 23px 15px;
+    text-align: center;
+    border-radius: 16px;
+    border: 1px solid #9e49d344;
+    background: #150d27;
+    transition: .3s;
+}
+
+.feature:hover {
+    transform: translateY(-7px);
+    border-color: var(--purple);
+    box-shadow: 0 0 25px #a020f033;
+}
+
+.feature-icon {
+    font-size: 30px;
+    margin-bottom: 10px;
+}
+
+.feature h4 {
+    font-size: 14px;
+}
+
+.feature p {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 5px;
+}
+
+/* CTA */
+
+.cta {
+    margin: 25px 7% 65px;
+    padding: 45px 20px;
+    text-align: center;
+    border: 1px solid #a020f077;
+    border-radius: 25px;
+    background: linear-gradient(110deg, #25103d, #120b2a, #24103d);
+    box-shadow: 0 0 35px #8c24d522;
+}
+
+.cta h2 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(22px, 4vw, 35px);
+}
+
+.cta p {
+    color: var(--muted);
+    margin: 12px 0 22px;
+}
+
+/* FOOTER */
+
+footer {
+    padding: 25px 7%;
+    background: #070410;
+    border-top: 1px solid #a020f033;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+footer p {
+    color: #8d829f;
+    font-size: 12px;
+}
+
+footer span {
+    color: var(--light-purple);
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 900px) {
+    .hero {
+        grid-template-columns: 1fr;
+        text-align: center;
+    }
+
+    .hero p {
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .hero-buttons {
+        justify-content: center;
+    }
+
+    .hero-visual {
+        min-height: 300px;
+    }
+
+    .mode-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .feature-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 600px) {
+    .navbar {
+        height: 65px;
+        padding: 0 5%;
+    }
+
+    .logo {
+        font-size: 19px;
+    }
+
+    .nav-links {
+        display: none;
+    }
+
+    .profile {
+        height: 36px;
+        width: 36px;
+    }
+
+    .hero {
+        padding: 55px 5%;
+    }
+
+    .hero-visual {
+        min-height: 250px;
+    }
+
+    .hand {
+        width: 90px;
+        height: 90px;
+        font-size: 55px;
+    }
+
+    .hand:nth-child(2) {
+        left: 50%;
+    }
+
+    .vs {
+        top: 150px;
+        font-size: 30px;
+    }
+
+    .mode-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .feature-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .modes, .features {
+        padding-left: 5%;
+        padding-right: 5%;
+    }
+
+    footer {
+        justify-content: center;
+        text-align: center;
+    }
+}
+
+/* SCROLL REVEAL */
+
+.reveal {
+    opacity: 0;
+    transform: translateY(35px);
+    transition: .8s ease;
+}
+
+.reveal.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+</style>
+</head>
+
+<body>
+
+<div class="stars"></div>
+
+<!-- NAVBAR -->
+
+<header class="navbar">
+
+    <div class="logo">
+        <div class="logo-icon">🎮</div>
+        RPS <span>GAME</span>
+    </div>
+
+    <ul class="nav-links">
+        <li><a href="#home">⌂ Home</a></li>
+        <li><a href="#modes">🎮 Game Modes</a></li>
+        <li><a href="#features">🏆 Features</a></li>
+        <li><a href="#about">ⓘ About</a></li>
+    </ul>
+
+    <div class="nav-actions">
+        <div class="profile">👤</div>
+    </div>
+
+</header>
+
+<!-- HERO SECTION -->
+
+<section class="hero" id="home">
+
+    <div class="hero-content">
+
+        <div class="tag">⚡ THE ULTIMATE GAMING EXPERIENCE</div>
+
+        <h1>
+            ROCK PAPER
+            <span>SCISSORS</span>
+        </h1>
+
+        <p>
+            Challenge your friends, defeat the AI and become
+            the ultimate Rock Paper Scissors champion.
+            Play. Challenge. Win!
+        </p>
+
+        <div class="hero-buttons">
+            <a href="#modes" class="btn btn-primary">
+                ▶ Play Now
+            </a>
+
+            <a href="#features" class="btn btn-outline">
+                Explore More →
+            </a>
+        </div>
+
+    </div>
+
+    <div class="hero-visual">
+
+        <div class="hand">✊</div>
+        <div class="hand">✋</div>
+        <div class="hand">✌️</div>
+
+        <div class="vs">VS</div>
+
+    </div>
+
+</section>
+
+<!-- GAME MODES -->
+
+<section class="modes" id="modes">
+
+    <div class="section-title reveal">
+        <small>CHOOSE YOUR BATTLE</small>
+        <h2>SELECT <span>GAME MODE</span></h2>
+    </div>
+
+    <div class="mode-grid">
+
+        <!-- COMPUTER -->
+
+        <div class="mode-card reveal">
+
+            <div class="mode-icon">🤖</div>
+
+            <h3>Computer Mode</h3>
+
+            <p>
+                Challenge our smart AI computer.
+                Can you defeat the machine?
+            </p>
+
+            <a href="/computer" class="btn">
+                Play vs Computer →
+            </a>
+
+        </div>
+
+        <!-- FRIEND -->
+
+        <div class="mode-card reveal">
+
+            <div class="mode-icon">👬</div>
+
+            <h3>Friend Mode</h3>
+
+            <p>
+                Play with your best friend
+                on the same device.
+            </p>
+
+            <a href="/friend" class="btn">
+                Play with Friend →
+            </a>
+
+        </div>
+
+        <!-- ONLINE -->
+
+        <div class="mode-card reveal">
+
+            <div class="mode-icon">🌐</div>
+
+            <h3>Online Multiplayer</h3>
+
+            <p>
+                Create a private room and
+                challenge friends online.
+            </p>
+
+            <a href="/online" class="btn">
+                Play Online →
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- FEATURES -->
+
+<section class="features" id="features">
+
+    <div class="section-title reveal">
+        <small>WHY PLAY WITH US?</small>
+        <h2>GAME <span>FEATURES</span></h2>
+    </div>
+
+    <div class="feature-grid">
+
+        <div class="feature reveal">
+            <div class="feature-icon">🏆</div>
+            <h4>Leaderboard</h4>
+            <p>Top Players</p>
+        </div>
+
+        <div class="feature reveal">
+            <div class="feature-icon">⚡</div>
+            <h4>Real-Time Gaming</h4>
+            <p>Smooth Experience</p>
+        </div>
+
+        <div class="feature reveal">
+            <div class="feature-icon">⭐</div>
+            <h4>Win Streak</h4>
+            <p>Keep Winning</p>
+        </div>
+
+        <div class="feature reveal">
+            <div class="feature-icon">🎮</div>
+            <h4>Premium UI</h4>
+            <p>Dark Gaming Theme</p>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- CTA -->
+
+<section class="cta reveal" id="about">
+
+    <h2>ARE YOU READY TO PLAY?</h2>
+
+    <p>
+        Choose your mode. Make your move.
+        Become the champion!
+    </p>
+
+    <a href="#modes" class="btn btn-primary">
+        ⚡ Start Playing Now
+    </a>
+
+</section>
+
+<!-- FOOTER -->
+
+<footer>
+
+    <div class="logo">
+        🎮 RPS <span>GAME</span>
+    </div>
+
+    <p>© 2026 RPS Game. All Rights Reserved.</p>
+
+    <p>Made for Gamers 💜</p>
+
+</footer>
+
+<!-- JAVASCRIPT -->
+
+<script>
+
+// SCROLL REVEAL ANIMATION
+
+const observer = new IntersectionObserver((entries) => {
+
+    entries.forEach(entry => {
+
+        if(entry.isIntersecting) {
+            entry.target.classList.add("show");
+        }
+
+    });
+
+}, {
+    threshold: 0.12
+});
+
+document.querySelectorAll(".reveal").forEach(element => {
+    observer.observe(element);
+});
+
+// HERO HAND ANIMATION
+
+const hands = document.querySelectorAll(".hand");
+
+const handEmojis = ["✊", "✋", "✌️"];
+
+let handIndex = 0;
+
+setInterval(() => {
+
+    handIndex = (handIndex + 1) % handEmojis.length;
+
+    hands.forEach((hand, index) => {
+        hand.textContent = handEmojis[(handIndex + index) % 3];
+    });
+
+}, 2500);
+
+// PLAY BUTTON SCROLL
+
+document.querySelectorAll('a[href="#modes"]').forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        document.querySelector("#modes").scrollIntoView({
+            behavior: "smooth"
+        });
+
+    });
+
+});
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1113 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>RPS Game | Friend Battle</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Poppins:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+    --bg: #080511;
+    --card: #140d27;
+    --purple: #a020f0;
+    --light: #d17aff;
+    --green: #00e99a;
+    --blue: #168cff;
+    --gold: #ffbd38;
+    --text: #ffffff;
+    --muted: #a89eb9;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    font-family: 'Poppins', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background:
+        radial-gradient(circle at 15% 20%, #8417d32c, transparent 35%),
+        radial-gradient(circle at 85% 75%, #142ca033, transparent 35%);
+}
+
+.stars {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+        radial-gradient(2px 2px at 20% 30%, #ffffff77 50%, transparent),
+        radial-gradient(2px 2px at 70% 70%, #bd62ff77 50%, transparent),
+        radial-gradient(2px 2px at 90% 20%, #ffffff66 50%, transparent);
+    background-size: 300px 300px;
+    animation: starsMove 20s linear infinite;
+}
+
+@keyframes starsMove {
+    to { background-position: 300px 300px; }
+}
+
+/* NAVBAR */
+
+.navbar {
+    height: 75px;
+    padding: 0 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #090515e9;
+    border-bottom: 1px solid #a020f044;
+    backdrop-filter: blur(18px);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.logo {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 22px;
+    font-weight: 900;
+}
+
+.logo span {
+    color: var(--light);
+    text-shadow: 0 0 18px var(--purple);
+}
+
+.back-btn {
+    text-decoration: none;
+    color: white;
+    padding: 9px 18px;
+    border: 1px solid #a020f088;
+    border-radius: 30px;
+    font-size: 12px;
+    transition: .3s;
+}
+
+.back-btn:hover {
+    background: var(--purple);
+    box-shadow: 0 0 20px var(--purple);
+}
+
+/* MAIN */
+
+.container {
+    width: 90%;
+    max-width: 1050px;
+    margin: 40px auto;
+    animation: fadeUp .8s ease;
+}
+
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* HEADING */
+
+.heading {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.heading small {
+    color: var(--light);
+    letter-spacing: 4px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.heading h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(28px, 5vw, 43px);
+    margin-top: 12px;
+}
+
+.heading h1 span {
+    color: var(--light);
+}
+
+.heading p {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 10px;
+}
+
+/* SETUP */
+
+.setup {
+    max-width: 650px;
+    margin: 0 auto 30px;
+    padding: 25px;
+    background: #130d25;
+    border: 1px solid #a020f055;
+    border-radius: 18px;
+}
+
+.setup h2 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 17px;
+    margin-bottom: 20px;
+}
+
+.name-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+label {
+    display: block;
+    color: #d8c9eb;
+    font-size: 11px;
+    margin-bottom: 8px;
+}
+
+.input {
+    width: 100%;
+    padding: 13px;
+    background: #090615;
+    color: white;
+    border: 1px solid #ffffff22;
+    border-radius: 10px;
+    outline: none;
+    font-family: inherit;
+    font-size: 13px;
+    transition: .3s;
+}
+
+.input:focus {
+    border-color: var(--purple);
+    box-shadow: 0 0 15px #a020f044;
+}
+
+.start-btn, .reset-btn {
+    width: 100%;
+    padding: 14px;
+    margin-top: 20px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(100deg, #7700e4, #bd36ff);
+    color: white;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.start-btn:hover, .reset-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0 25px #a020f099;
+}
+
+/* GAME */
+
+.game {
+    display: none;
+    animation: fadeUp .6s ease;
+}
+
+.game.active {
+    display: block;
+}
+
+/* SCOREBOARD */
+
+.scoreboard {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 15px;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.score-card {
+    text-align: center;
+    padding: 20px;
+    background: #150e29;
+    border: 1px solid #a020f066;
+    border-radius: 17px;
+}
+
+.score-card h3 {
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.score {
+    font-family: 'Orbitron', sans-serif;
+    color: var(--light);
+    font-size: 36px;
+    margin-top: 10px;
+}
+
+.score-card small {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.score-divider {
+    font-family: 'Orbitron', sans-serif;
+    color: var(--gold);
+    font-size: 20px;
+}
+
+/* TURN */
+
+.turn {
+    text-align: center;
+    padding: 15px;
+    margin-bottom: 25px;
+    background: #a020f018;
+    border: 1px solid #a020f066;
+    border-radius: 12px;
+    color: var(--light);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* PLAY AREA */
+
+.play-area {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+}
+
+.player-panel {
+    padding: 25px 20px;
+    background: linear-gradient(145deg, #19102f, #0d091a);
+    border: 1px solid #a020f055;
+    border-radius: 20px;
+    text-align: center;
+    transition: .3s;
+}
+
+.player-panel.active-turn {
+    border-color: var(--light);
+    box-shadow: 0 0 25px #a020f044;
+}
+
+.player-avatar {
+    font-size: 38px;
+    margin-bottom: 10px;
+}
+
+.player-panel h2 {
+    font-size: 17px;
+}
+
+.player-panel > p {
+    color: var(--muted);
+    font-size: 11px;
+    margin: 7px 0 20px;
+}
+
+/* CHOICES */
+
+.choices {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+}
+
+.choice {
+    width: 75px;
+    height: 75px;
+    border-radius: 17px;
+    background: #090615;
+    border: 1px solid #a020f066;
+    color: white;
+    cursor: pointer;
+    font-size: 34px;
+    transition: .25s;
+}
+
+.choice:hover:not(:disabled) {
+    transform: translateY(-8px) scale(1.05);
+    border-color: var(--light);
+    box-shadow: 0 0 20px #a020f066;
+}
+
+.choice:disabled {
+    opacity: .35;
+    cursor: not-allowed;
+}
+
+.choice.selected {
+    background: #a020f044;
+    border-color: var(--light);
+    box-shadow: 0 0 20px #a020f088;
+}
+
+/* RESULT */
+
+.result {
+    margin-top: 25px;
+    padding: 25px;
+    text-align: center;
+    background: #130d25;
+    border: 1px solid #a020f066;
+    border-radius: 18px;
+    display: none;
+    animation: fadeUp .5s ease;
+}
+
+.result.show {
+    display: block;
+}
+
+.result-icon {
+    font-size: 48px;
+    margin-bottom: 10px;
+}
+
+.result h2 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(17px, 3vw, 23px);
+    color: var(--light);
+}
+
+.result p {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 10px;
+}
+
+.result-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 20px;
+}
+
+.result-actions button {
+    padding: 11px 20px;
+    border: 1px solid var(--purple);
+    border-radius: 9px;
+    background: #a020f022;
+    color: white;
+    font-family: inherit;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.result-actions button:hover {
+    background: var(--purple);
+}
+
+/* HISTORY */
+
+.history {
+    margin-top: 30px;
+    padding: 22px;
+    background: #130d25;
+    border: 1px solid #ffffff18;
+    border-radius: 17px;
+}
+
+.history h3 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 15px;
+    margin-bottom: 15px;
+}
+
+.history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.history-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 12px;
+    background: #090615;
+    border-radius: 9px;
+    font-size: 11px;
+}
+
+.history-item span:last-child {
+    color: var(--light);
+}
+
+.empty-history {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* MESSAGE */
+
+.message {
+    margin-top: 15px;
+    padding: 12px;
+    text-align: center;
+    border-radius: 9px;
+    font-size: 12px;
+    display: none;
+}
+
+.message.show {
+    display: block;
+}
+
+.message.error {
+    background: #ff33441c;
+    color: #ff8793;
+    border: 1px solid #ff334455;
+}
+
+/* FOOTER */
+
+footer {
+    margin-top: 55px;
+    padding: 25px;
+    text-align: center;
+    background: #070410;
+    border-top: 1px solid #a020f033;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+footer span {
+    color: var(--light);
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 650px) {
+    .play-area {
+        grid-template-columns: 1fr;
+    }
+
+    .scoreboard {
+        gap: 8px;
+    }
+
+    .score-card {
+        padding: 15px 7px;
+    }
+
+    .score-card h3 {
+        font-size: 11px;
+    }
+
+    .score {
+        font-size: 27px;
+    }
+
+    .choice {
+        width: 65px;
+        height: 65px;
+        font-size: 28px;
+    }
+
+    .name-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .player-panel {
+        padding: 22px 12px;
+    }
+}
+
+@media(max-width: 420px) {
+    .navbar {
+        height: 65px;
+        padding: 0 5%;
+    }
+
+    .logo {
+        font-size: 17px;
+    }
+
+    .container {
+        width: 93%;
+    }
+
+    .choices {
+        gap: 8px;
+    }
+
+    .choice {
+        width: 58px;
+        height: 58px;
+        font-size: 25px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="stars"></div>
+
+<!-- NAVBAR -->
+
+<header class="navbar">
+
+    <div class="logo">
+        🎮 RPS <span>GAME</span>
+    </div>
+
+    <a href="/" class="back-btn">← Home</a>
+
+</header>
+
+<main class="container">
+
+    <!-- HEADING -->
+
+    <section class="heading">
+
+        <small>LOCAL MULTIPLAYER BATTLE</small>
+
+        <h1>FRIEND <span>VS FRIEND</span></h1>
+
+        <p>Two players. One device. One champion!</p>
+
+    </section>
+
+    <!-- PLAYER SETUP -->
+
+    <section class="setup" id="setup">
+
+        <h2>👥 ENTER PLAYER DETAILS</h2>
+
+        <div class="name-grid">
+
+            <div>
+                <label for="playerOneName">PLAYER 1 NAME</label>
+
+                <input
+                    type="text"
+                    class="input"
+                    id="playerOneName"
+                    placeholder="Enter Player 1 name"
+                    maxlength="16"
+                >
+            </div>
+
+            <div>
+                <label for="playerTwoName">PLAYER 2 NAME</label>
+
+                <input
+                    type="text"
+                    class="input"
+                    id="playerTwoName"
+                    placeholder="Enter Player 2 name"
+                    maxlength="16"
+                >
+            </div>
+
+        </div>
+
+        <button class="start-btn" onclick="startGame()">
+            ⚡ START FRIEND BATTLE
+        </button>
+
+        <div class="message error" id="setupMessage"></div>
+
+    </section>
+
+    <!-- GAME -->
+
+    <section class="game" id="game">
+
+        <!-- SCOREBOARD -->
+
+        <div class="scoreboard">
+
+            <div class="score-card">
+                <h3 id="scoreName1">Player 1</h3>
+                <div class="score" id="score1">0</div>
+                <small>WINS</small>
+            </div>
+
+            <div class="score-divider">VS</div>
+
+            <div class="score-card">
+                <h3 id="scoreName2">Player 2</h3>
+                <div class="score" id="score2">0</div>
+                <small>WINS</small>
+            </div>
+
+        </div>
+
+        <!-- TURN -->
+
+        <div class="turn" id="turnMessage">
+            Player 1: Choose your move!
+        </div>
+
+        <!-- PLAYERS -->
+
+        <div class="play-area">
+
+            <!-- PLAYER 1 -->
+
+            <div class="player-panel active-turn" id="panel1">
+
+                <div class="player-avatar">👤</div>
+
+                <h2 id="gameName1">Player 1</h2>
+
+                <p>PLAYER ONE</p>
+
+                <div class="choices">
+
+                    <button class="choice" data-player="1" data-choice="rock" aria-label="Player 1 rock">
+                        ✊
+                    </button>
+
+                    <button class="choice" data-player="1" data-choice="paper" aria-label="Player 1 paper">
+                        ✋
+                    </button>
+
+                    <button class="choice" data-player="1" data-choice="scissors" aria-label="Player 1 scissors">
+                        ✌️
+                    </button>
+
+                </div>
+
+            </div>
+
+            <!-- PLAYER 2 -->
+
+            <div class="player-panel" id="panel2">
+
+                <div class="player-avatar">👤</div>
+
+                <h2 id="gameName2">Player 2</h2>
+
+                <p>PLAYER TWO</p>
+
+                <div class="choices">
+
+                    <button class="choice" data-player="2" data-choice="rock" aria-label="Player 2 rock">
+                        ✊
+                    </button>
+
+                    <button class="choice" data-player="2" data-choice="paper" aria-label="Player 2 paper">
+                        ✋
+                    </button>
+
+                    <button class="choice" data-player="2" data-choice="scissors" aria-label="Player 2 scissors">
+                        ✌️
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- RESULT -->
+
+        <div class="result" id="result">
+
+            <div class="result-icon" id="resultIcon">🏆</div>
+
+            <h2 id="resultTitle">PLAYER WINS!</h2>
+
+            <p id="resultDescription"></p>
+
+            <div class="result-actions">
+
+                <button onclick="nextRound()">
+                    🔄 NEXT ROUND
+                </button>
+
+                <button onclick="resetGame()">
+                    ↻ RESET GAME
+                </button>
+
+            </div>
+
+        </div>
+
+        <!-- HISTORY -->
+
+        <section class="history">
+
+            <h3>📊 MATCH HISTORY</h3>
+
+            <div class="history-list" id="historyList">
+
+                <p class="empty-history">
+                    No rounds played yet. Start your battle!
+                </p>
+
+            </div>
+
+        </section>
+
+    </section>
+
+</main>
+
+<footer>
+
+    © 2026 RPS Game. All Rights Reserved.
+
+    <br><br>
+
+    <span>PLAY • CHALLENGE • WIN</span>
+
+</footer>
+
+<script>
+
+// GAME DATA
+
+let players = ["Player 1", "Player 2"];
+
+let scores = [0, 0];
+
+let currentPlayer = 1;
+
+let moves = {
+    1: null,
+    2: null
+};
+
+let history = [];
+
+const emoji = {
+    rock: "✊",
+    paper: "✋",
+    scissors: "✌️"
+};
+
+// START GAME
+
+function startGame() {
+
+    const name1 = document.getElementById("playerOneName").value.trim();
+
+    const name2 = document.getElementById("playerTwoName").value.trim();
+
+    const message = document.getElementById("setupMessage");
+
+    if(!name1 || !name2) {
+
+        message.textContent = "Please enter both player names!";
+
+        message.classList.add("show");
+
+        return;
+
+    }
+
+    if(name1.toLowerCase() === name2.toLowerCase()) {
+
+        message.textContent = "Please enter two different player names.";
+
+        message.classList.add("show");
+
+        return;
+
+    }
+
+    players = [name1, name2];
+
+    scores = [0, 0];
+
+    history = [];
+
+    moves = {
+        1: null,
+        2: null
+    };
+
+    currentPlayer = 1;
+
+    document.getElementById("scoreName1").textContent = name1;
+
+    document.getElementById("scoreName2").textContent = name2;
+
+    document.getElementById("gameName1").textContent = name1;
+
+    document.getElementById("gameName2").textContent = name2;
+
+    document.getElementById("setup").style.display = "none";
+
+    document.getElementById("game").classList.add("active");
+
+    document.getElementById("setupMessage").classList.remove("show");
+
+    updateScore();
+
+    resetRoundUI();
+
+    document.getElementById("turnMessage").textContent =
+        name1 + ": Choose your move!";
+
+}
+
+// CHOOSE MOVE
+
+document.querySelectorAll(".choice").forEach(button => {
+
+    button.addEventListener("click", function() {
+
+        const player = Number(this.dataset.player);
+
+        const choice = this.dataset.choice;
+
+        if(player !== currentPlayer) return;
+
+        if(moves[player] !== null) return;
+
+        moves[player] = choice;
+
+        const panel = document.getElementById("panel" + player);
+
+        panel.querySelectorAll(".choice").forEach(btn => {
+
+            btn.disabled = true;
+
+            if(btn === this) {
+                btn.classList.add("selected");
+            }
+
+        });
+
+        if(player === 1) {
+
+            currentPlayer = 2;
+
+            document.getElementById("panel1").classList.remove("active-turn");
+
+            document.getElementById("panel2").classList.add("active-turn");
+
+            document.getElementById("turnMessage").textContent =
+                players[1] + ": Choose your move!";
+
+        } else {
+
+            document.getElementById("panel2").classList.remove("active-turn");
+
+            document.getElementById("turnMessage").textContent =
+                "Both players have selected! Calculating result...";
+
+            setTimeout(calculateWinner, 650);
+
+        }
+
+    });
+
+});
+
+// WINNER CALCULATION
+
+function calculateWinner() {
+
+    const move1 = moves[1];
+
+    const move2 = moves[2];
+
+    let winner = "";
+
+    let resultText = "";
+
+    if(move1 === move2) {
+
+        winner = "Draw";
+
+        resultText = "Both players chose the same move!";
+
+    }
+
+    else if(
+        (move1 === "rock" && move2 === "scissors") ||
+        (move1 === "paper" && move2 === "rock") ||
+        (move1 === "scissors" && move2 === "paper")
+    ) {
+
+        winner = players[0];
+
+        scores[0]++;
+
+        resultText = players[0] + " wins this round!";
+
+    }
+
+    else {
+
+        winner = players[1];
+
+        scores[1]++;
+
+        resultText = players[1] + " wins this round!";
+
+    }
+
+    updateScore();
+
+    const icon = winner === "Draw" ? "🤝" : "🏆";
+
+    document.getElementById("resultIcon").textContent = icon;
+
+    document.getElementById("resultTitle").textContent =
+        winner === "Draw" ? "IT'S A DRAW!" : winner.toUpperCase() + " WINS!";
+
+    document.getElementById("resultDescription").textContent =
+        players[0] + " selected " + emoji[move1] + " " + move1 +
+        " | " + players[1] + " selected " + emoji[move2] + " " + move2 +
+        ". " + resultText;
+
+    document.getElementById("result").classList.add("show");
+
+    document.getElementById("turnMessage").textContent =
+        winner === "Draw" ? "🤝 Match Draw!" : "🎉 " + winner + " won the round!";
+
+    history.unshift({
+        name: winner,
+        move1: move1,
+        move2: move2
+    });
+
+    renderHistory();
+
+}
+
+// UPDATE SCORE
+
+function updateScore() {
+
+    document.getElementById("score1").textContent = scores[0];
+
+    document.getElementById("score2").textContent = scores[1];
+
+}
+
+// RESET ROUND UI
+
+function resetRoundUI() {
+
+    moves = {
+        1: null,
+        2: null
+    };
+
+    currentPlayer = 1;
+
+    document.getElementById("panel1").classList.add("active-turn");
+
+    document.getElementById("panel2").classList.remove("active-turn");
+
+    document.querySelectorAll(".choice").forEach(button => {
+
+        button.disabled = false;
+
+        button.classList.remove("selected");
+
+    });
+
+    document.getElementById("result").classList.remove("show");
+
+    document.getElementById("turnMessage").textContent =
+        players[0] + ": Choose your move!";
+
+}
+
+// NEXT ROUND
+
+function nextRound() {
+
+    resetRoundUI();
+
+}
+
+// RESET GAME
+
+function resetGame() {
+
+    if(!confirm("Are you sure you want to reset the match?")) {
+        return;
+    }
+
+    scores = [0, 0];
+
+    history = [];
+
+    updateScore();
+
+    renderHistory();
+
+    resetRoundUI();
+
+}
+
+// MATCH HISTORY
+
+function renderHistory() {
+
+    const list = document.getElementById("historyList");
+
+    list.innerHTML = "";
+
+    if(history.length === 0) {
+
+        list.innerHTML =
+            '<p class="empty-history">No rounds played yet.</p>';
+
+        return;
+
+    }
+
+    history.forEach((match, index) => {
+
+        const item = document.createElement("div");
+
+        item.className = "history-item";
+
+        const round = document.createElement("span");
+
+        round.textContent = "Round " + (history.length - index);
+
+        const details = document.createElement("span");
+
+        details.textContent =
+            emoji[match.move1] + " vs " +
+            emoji[match.move2] + " — " + match.name;
+
+        item.append(round, details);
+
+        list.appendChild(item);
+
+    });
+
+}
+
+</script>
+
+</body>
+</html>
